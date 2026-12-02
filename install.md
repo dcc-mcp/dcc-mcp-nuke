@@ -60,10 +60,12 @@ managed block it writes calls `nuke.pluginAddPath()` once and is picked up by
 `dcc_type=nuke` entry, and the shared `init.py` still holds exactly one
 managed block.
 
-Confirm which entry point the adapter detected after install:
+Install `dccmcp` separately using the [CLI instructions](README.md#install-or-update-the-cli);
+the adapter wheel does not provide it. Confirm which entry point the adapter
+detected after install:
 
 ```text
-dcc-mcp-cli call nuke_diagnostics__host_flavor --dcc-type nuke --json '{}'
+dccmcp call nuke_diagnostics__host_flavor --dcc-type nuke --json '{}'
 ```
 
 Studio-only skills such as `nuke-studio-timeline` are gated on the
@@ -159,8 +161,8 @@ Start the selected Nuke GUI, wait for its plug-in startup, then run:
 
 ```text
 dcc-mcp-nuke verify --dcc-path <nuke-executable> --python <nuke-python> --json
-dcc-mcp-cli wait-ready --dcc-type nuke
-dcc-mcp-cli call nuke_diagnostics__ping --dcc-type nuke --json '{}'
+dccmcp wait-ready --dcc-type nuke
+dccmcp call nuke_diagnostics__ping --dcc-type nuke --json '{}'
 ```
 
 Verification checks the receipt, SHA-256 digests, shared `init.py` registration,
