@@ -33,7 +33,8 @@ use the MCP endpoint. Prefer typed skills and tools over raw scripts.
 
 `dccmcp` is the standard control path for every shell-capable agent. The
 `dcc-mcp-cli` executable remains a compatibility alias. If `dccmcp` is
-missing, ask the user before installing the latest official release:
+missing, even when an older `dcc-mcp-cli` exists, ask the user before
+installing the latest official release:
 
 ```bash
 # Linux/macOS
