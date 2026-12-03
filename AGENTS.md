@@ -15,12 +15,12 @@ ruff check src tests tools
 ruff format --check src tests tools
 python tools/lint_skills.py
 python -m build && python -m twine check dist/*
-python tools/verify_distribution.py dist --core-version 0.20.14
+python tools/verify_distribution.py dist --core-version 0.22.2
 ```
 
 - **Python:** `>=3.9` (CI matrix 3.9–3.13; Windows/macOS exclude 3.9). Ruff target `py39`, line-length 120.
-- Adapted for `dcc-mcp-core>=0.20.14,<0.21.0`. The upper bound is deliberate: it pins **below Core’s next minor**, so a new Core minor has to be promoted here on purpose rather than arriving unannounced.
-- Core `0.20.34` is **inside** the range and works: `_installer.py` keeps Core’s Install SOP artifact revision (`INSTALL_SOP_SCHEMA_VERSION`, 2) separate from the report’s own `schema_version` const (1), which `tests/test_install_lifecycle.py` asserts.
+- Adapted for `dcc-mcp-core>=0.22.2,<0.23.0`. The upper bound is deliberate: it pins **below Core’s next minor**, so a new Core minor has to be promoted here on purpose rather than arriving unannounced. Core 0.22 moved the default registry to `~/.dcc-mcp/registry-live`, so pairing with 0.22.x keeps Nuke visible to a 0.22 gateway and CLI.
+- `_installer.py` keeps Core’s Install SOP artifact revision separate from the report’s own `schema_version` const (1), which `tests/test_install_lifecycle.py` asserts. Older Cores renamed that revision constant; the adapter never imports it, so it works across the supported range.
 - **Do not widen the pin without running `tests/test_install_lifecycle.py`.**
 - CI also runs a `core-latest compatibility` job against the newest published Core (outside the pin) so upcoming Core minors surface as warnings instead of silent breakage.
 

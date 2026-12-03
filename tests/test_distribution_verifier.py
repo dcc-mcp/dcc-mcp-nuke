@@ -43,7 +43,7 @@ def test_distribution_verifier_rejects_the_removed_compatibility_shim(tmp_path: 
         archive.writestr("dcc_mcp_nuke/_install_contract.py", "fallback")
         archive.writestr(
             "dcc_mcp_nuke-0.14.0.dist-info/METADATA",
-            "Name: dcc-mcp-nuke\nVersion: 0.14.0\nRequires-Dist: dcc-mcp-core<0.21.0,>=0.20.14\n",
+            "Name: dcc-mcp-nuke\nVersion: 0.14.0\nRequires-Dist: dcc-mcp-core<0.23.0,>=0.22.2\n",
         )
     sdist = dist / "dcc_mcp_nuke-0.14.0.tar.gz"
     with tarfile.open(sdist, "w:gz") as archive:
@@ -58,7 +58,7 @@ def test_ci_runs_the_minimum_core_installed_wheel_contract_smoke() -> None:
     workflow = ROOT.joinpath(".github", "workflows", "ci.yml").read_text(encoding="utf-8")
 
     assert "Verify wheel and sdist with minimum Core" in workflow
-    assert "python tools/verify_distribution.py dist --core-version 0.20.14" in workflow
+    assert "python tools/verify_distribution.py dist --core-version 0.22.2" in workflow
 
 
 def _valid_core_probe(arguments: list[str]) -> subprocess.CompletedProcess[str]:

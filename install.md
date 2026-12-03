@@ -9,11 +9,12 @@ Foundry Nuke. The adapter follows the
 - **Nuke:** Nuke, NukeX, or Nuke Studio 14.0 or newer.
 - **Python:** the interpreter that matches the selected Nuke installation; an
   unrelated system Python cannot make the package importable inside Nuke.
-- **dcc-mcp-core:** `>=0.20.14,<0.21.0` in that same interpreter. This is the
-  first release that owns the adapter Install SOP schema and deployment API.
-  The upper bound is deliberate: it must match the pin in `pyproject.toml`, so
-  an untested Core minor fails at dependency resolution instead of at import
-  inside a user's Nuke.
+- **dcc-mcp-core:** `>=0.22.2,<0.23.0` in that same interpreter. Core 0.22 owns
+  the adapter Install SOP schema and deployment API, and moved the default
+  registry to `~/.dcc-mcp/registry-live` so Nuke stays visible to a 0.22
+  gateway and CLI. The upper bound is deliberate: it must match the pin in
+  `pyproject.toml`, so an untested Core minor fails at dependency resolution
+  instead of at import inside a user's Nuke.
 - **Platforms:** Windows, macOS, and Linux. Nuke's own qualified operating
   systems and licensing requirements still apply.
 - **Permissions:** write access to the selected Nuke plug-in profile, normally
@@ -35,10 +36,10 @@ Nuke installation. Do not fall back to whichever `python` happens to be on
 
 | Nuke | Embedded Python line | Adapter | dcc-mcp-core | Platforms |
 |---|---|---|---|---|
-| Nuke 14.x | Python 3.9 | 0.14.1+ | 0.20.14+ | Windows/macOS/Linux |
-| Nuke 15.x | Python 3.10 | 0.14.1+ | 0.20.14+ | Windows/macOS/Linux |
-| Nuke 16.x | Python 3.11 | 0.14.1+ | 0.20.14+ | Windows/macOS/Linux |
-| Nuke 17.0 / 17.1 | Python 3.11 | 0.14.1+ | 0.20.14+ | Windows/macOS/Linux |
+| Nuke 14.x | Python 3.9 | 0.14.1+ | 0.22.2+ | Windows/macOS/Linux |
+| Nuke 15.x | Python 3.10 | 0.14.1+ | 0.22.2+ | Windows/macOS/Linux |
+| Nuke 16.x | Python 3.11 | 0.14.1+ | 0.22.2+ | Windows/macOS/Linux |
+| Nuke 17.0 / 17.1 | Python 3.11 | 0.14.1+ | 0.22.2+ | Windows/macOS/Linux |
 
 Foundry documents Python 3.11.11 for
 [Nuke 17.0](https://learn.foundry.com/nuke/17.0v2/content/comp_environment/script_editor/nuke_python_module.html)
