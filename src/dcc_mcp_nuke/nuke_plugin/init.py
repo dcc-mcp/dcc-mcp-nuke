@@ -9,7 +9,7 @@ from dcc_mcp_nuke.__version__ import __version__
 _CAPTURE = {
     "dcc_name": "nuke",
     "adapter_version": __version__,
-    "min_core_version": "0.20.8",
+    "min_core_version": "0.22.2",
     "log_dir": str(Path(__file__).resolve().parent.parent / ".dcc-mcp" / "logs"),
 }
 

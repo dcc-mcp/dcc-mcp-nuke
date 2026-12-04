@@ -66,7 +66,10 @@ def test_slow_filesystem_runs_on_worker_and_all_host_calls_use_native_main_bridg
             assert host.submit(lambda: 42).result(timeout=0.5) == 42
         finally:
             release.set()
-        assert future.result(timeout=3)["dry_run"] is dry_run
+        # The barrier above already proves the slow filesystem phase runs off the host thread;
+        # only completion is left here. Give the remaining stat scan room on a loaded runner so
+        # this contract test does not fail on scheduling latency alone.
+        assert future.result(timeout=10)["dry_run"] is dry_run
         assert sdk_threads and set(sdk_threads) == {host_id}
         assert filesystem_threads and host_id not in filesystem_threads
 

@@ -5,7 +5,7 @@ description: >-
   project/sequence summaries through the Hiero surface. Gated to the nukestudio host flavor;
   not available in plain Nuke or NukeX.
 license: MIT
-compatibility: "Nuke Studio 14+; dcc-mcp-core 0.20.14+"
+compatibility: "Nuke Studio 14+; dcc-mcp-core 0.22.2+"
 allowed-tools: Python
 metadata:
   dcc-mcp:
