@@ -79,4 +79,4 @@ jobs:
       - run: python tools/lint_skills.py
       - run: python -m build && python -m twine check dist/*
       - name: Verify wheel and sdist with minimum Core
-        run: python tools/verify_distribution.py dist --core-version 0.20.14
+        run: python tools/verify_distribution.py dist --core-version 0.22.2

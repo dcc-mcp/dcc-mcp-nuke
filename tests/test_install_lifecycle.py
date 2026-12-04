@@ -161,7 +161,7 @@ def test_distribution_exposes_the_standard_lifecycle_entry_point() -> None:
 
     assert "[project.scripts]" in pyproject
     assert 'dcc-mcp-nuke = "dcc_mcp_nuke.install_cli:main"' in pyproject
-    assert "dcc-mcp-core>=0.20.14,<%s" % _core_upper_bound() in pyproject
+    assert "dcc-mcp-core>=0.22.2,<%s" % _core_upper_bound() in pyproject
 
 
 def test_install_contract_uses_only_the_official_core_deployment_schema() -> None:
@@ -184,7 +184,7 @@ def test_install_contract_fails_closed_when_the_official_core_schema_is_unavaila
     deployment = fake_core / "deployment"
     deployment.mkdir(parents=True)
     fake_core.joinpath("__init__.py").write_text(
-        "__version__ = '0.20.14'\n"
+        "__version__ = '0.22.2'\n"
         "inspect_install_root = probe_sidecar_tool = query_runtime_state = lambda *a, **k: {}\n"
         "safe_remove_tree = safe_replace_tree = lambda *a, **k: {'success': True}\n",
         encoding="utf-8",
@@ -278,7 +278,7 @@ def test_install_runbook_covers_lifecycle_platforms_and_nuke_preflight() -> None
     # The runbook advertises the Core range users must install, so it has to agree with the
     # pin that actually guards them. A stale ``<1.0.0`` here tells users a Core minor is
     # supported right up to the point pip refuses to install it.
-    assert f"`>=0.20.14,<{_core_upper_bound()}`" in runbook
+    assert f"`>=0.22.2,<{_core_upper_bound()}`" in runbook
 
 
 def test_ci_runs_the_install_lifecycle_smoke_explicitly() -> None:
@@ -678,7 +678,7 @@ def _raise(error: Exception):
 
 def test_core_dependency_stays_pinned_below_the_next_minor() -> None:
     """``<1.0.0`` admits any future Core minor, which is how 0.20.34 shipped unannounced."""
-    assert _core_upper_bound() == "0.21.0"
+    assert _core_upper_bound() == "0.23.0"
 
 
 def test_ci_core_latest_job_resolves_a_real_core_version() -> None:

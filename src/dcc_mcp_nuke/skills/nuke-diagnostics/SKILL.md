@@ -7,7 +7,7 @@ description: >-
   diagnosis, and execution-source/billing transparency. Not for script
   execution or graph mutation.
 license: MIT
-compatibility: "Nuke 14+; Python 3.9+; dcc-mcp-core 0.20.8+"
+compatibility: "Nuke 14+; Python 3.9+; dcc-mcp-core 0.22.2+"
 allowed-tools: Python
 metadata:
   dcc-mcp:

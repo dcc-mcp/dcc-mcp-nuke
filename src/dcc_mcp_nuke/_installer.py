@@ -41,7 +41,7 @@ from dcc_mcp_nuke.__version__ import __version__
 
 DCC_TYPE = "nuke"
 COMMAND = "dcc-mcp-nuke"
-MIN_CORE_VERSION = "0.20.14"
+MIN_CORE_VERSION = "0.22.2"
 RECEIPT_SCHEMA_VERSION = 1
 # Last-resort value for the report's own ``schema_version`` field, used only when Core's
 # schema document cannot be read at all. See ``report_schema_version()``.
