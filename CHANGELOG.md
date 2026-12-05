@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.21.1](https://github.com/dcc-mcp/dcc-mcp-nuke/compare/v0.21.0...v0.21.1) (2026-12-04)
+
+
+### Documentation
+
+* align CLI guidance and raise Core floor to 0.22.2 ([1caf431](https://github.com/dcc-mcp/dcc-mcp-nuke/commit/1caf431e9699fdc2802b567ffdd4a6eaf737c081))
+* align CLI guidance and raise Core floor to 0.22.2 ([37deb13](https://github.com/dcc-mcp/dcc-mcp-nuke/commit/37deb13b6829c4f18045d4b8af15d8ccead83a8e))
+* refresh the generated DCC-MCP host matrix pointer ([#128](https://github.com/dcc-mcp/dcc-mcp-nuke/issues/128)) ([76a7113](https://github.com/dcc-mcp/dcc-mcp-nuke/commit/76a711322b55d738dbca2e8dab0650c0c10b1d2d))
+
 ## [0.21.0](https://github.com/dcc-mcp/dcc-mcp-nuke/compare/v0.20.4...v0.21.0) (2026-11-12)
 
 
