@@ -344,6 +344,17 @@ def _detect_embedded_python_version(host: Path) -> str:
     return ".".join(map(str, expected)) if expected else ""
 
 
+def _venv_safe_python_path(value: str | Path) -> Path:
+    """Return an absolute interpreter path without following venv symlinks.
+
+    ``Path.resolve()`` follows the ``python`` symlink inside a virtual
+    environment (created by ``uv venv`` or a standard POSIX venv) to the base
+    interpreter and drops access to that venv's site-packages. Lexical
+    normalization with ``os.path.abspath`` keeps the path inside the venv.
+    """
+    return Path(os.path.normpath(os.path.abspath(os.path.expanduser(str(value)))))
+
+
 def _resolve_python(
     python_path: Optional[str],
     host: Path,
@@ -352,7 +363,7 @@ def _resolve_python(
     selected = python_path or environ.get(_PYTHON_ENV)
     if selected:
         source = "--python" if python_path else _PYTHON_ENV
-        path = Path(selected).expanduser().resolve()
+        path = _venv_safe_python_path(selected)
         if not path.is_file():
             raise LifecycleFailure("python", f"Target interpreter does not exist: {path}")
         return path, source
