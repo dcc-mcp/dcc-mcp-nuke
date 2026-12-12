@@ -1,0 +1,5 @@
+# Keep the reviewed adapter SVG bytes stable across checkouts.
+/docs/assets/dcc-mcp-nuke.svg text eol=lf
+/docs/assets/dcc-buddy-nuke-dark.svg text eol=lf
+/docs/assets/dcc-buddy-nuke-icon.svg text eol=lf
+/docs/assets/dcc-buddy-nuke-icon-dark.svg text eol=lf

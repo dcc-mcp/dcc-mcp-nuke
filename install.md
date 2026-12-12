@@ -1,8 +1,13 @@
 # Install dcc-mcp-nuke
 
-This runbook installs, verifies, upgrades, and removes the DCC-MCP adapter for
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dcc-buddy-nuke-icon-dark.svg">
+  <img align="right" src="docs/assets/dcc-buddy-nuke-icon.svg" width="32" height="32" alt="">
+</picture>
+
+This runbook installs, verifies, upgrades, and removes the DCC Buddy adapter for
 Foundry Nuke. The adapter follows the
-[DCC-MCP Adapter Install SOP v1](https://dcc-mcp.github.io/dcc-mcp-core/guide/adapter-install-sop).
+[DCC Buddy Adapter Install SOP v1](https://dcc-mcp.github.io/dcc-mcp-core/guide/adapter-install-sop).
 
 ## Requirements
 
