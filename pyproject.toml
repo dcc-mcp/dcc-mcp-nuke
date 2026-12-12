@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "dcc-mcp-nuke"
 version = "0.21.1"
-description = "Nuke adapter for the DCC Model Context Protocol ecosystem"
+description = "DCC Buddy for Nuke — Inspect node graphs and manage compositing workflows through MCP"
 authors = [{ name = "Long Hao", email = "hal.long@outlook.com" }]
 readme = "README.md"
 license = { text = "MIT" }

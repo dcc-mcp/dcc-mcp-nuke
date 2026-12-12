@@ -8,4 +8,4 @@ try:
     if is_gui_host():
         install_menu()
 except Exception:
-    logging.getLogger(__name__).exception("Failed to install DCC-MCP menu")
+    logging.getLogger(__name__).exception("Failed to install DCC Buddy menu")

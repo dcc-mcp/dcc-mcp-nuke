@@ -49,7 +49,7 @@ def _server_url() -> str:
 
 
 def _resolve_instance_id() -> Optional[str]:
-    """Return the DCC MCP instance UUID from the running server, if available."""
+    """Return the DCC Buddy instance UUID from the running server, if available."""
     import dcc_mcp_nuke.server as server_module
 
     srv = server_module._server
@@ -101,19 +101,19 @@ def _set_clipboard_text(text: str) -> None:
 
 
 def _copy_instance_id() -> None:
-    """Copy the DCC MCP instance UUID to the system clipboard."""
+    """Copy the DCC Buddy instance UUID to the system clipboard."""
     import nuke
 
     instance_id = _resolve_instance_id()
     if not instance_id:
-        nuke.message("DCC MCP: Instance ID not available. Is the server running?")
+        nuke.message("DCC Buddy: Instance ID not available. Is the server running?")
         return
     try:
         _set_clipboard_text(instance_id)
     except RuntimeError as exc:
         nuke.message(str(exc))
         return
-    logger.info("DCC MCP: Instance ID copied to clipboard: %s", instance_id)
+    logger.info("DCC Buddy: Instance ID copied to clipboard: %s", instance_id)
     nuke.message(f"Instance ID copied to clipboard:\n{instance_id}")
 
 
@@ -174,7 +174,7 @@ def _show_about() -> None:
         f"dcc-mcp-nuke v{__version__}\n"
         f"Nuke {nuke_version}\n"
         f"Python {sys.version.split()[0]}\n\n"
-        "DCC MCP — AI-driven DCC automation.\n"
+        "DCC Buddy — AI-driven DCC automation.\n"
         "https://github.com/dcc-mcp/dcc-mcp-nuke"
     )
     nuke.message(msg)
@@ -222,12 +222,16 @@ def install_menu(nuke_module=None) -> None:
       - Start Server
       - Stop Server
       - ---
-      - About DCC MCP
+      - About DCC Buddy
     """
     if nuke_module is None:
         import nuke as nuke_module
     root = nuke_module.menu("Nuke")
-    menu = root.findItem("DCC-MCP") or root.addMenu("DCC-MCP")
+    # Reuse a menu left by a prior version in a live session.
+    menu = root.findItem("DCC Buddy") or root.findItem("DCC-MCP")
+    if menu is None:
+        icon = os.path.join(os.path.dirname(__file__), "dcc-buddy-nuke.png")
+        menu = root.addMenu("DCC Buddy", icon=icon)
 
     # Track registered items to keep idempotency
     existing = set()
@@ -238,7 +242,7 @@ def install_menu(nuke_module=None) -> None:
         "Server Info",
         "Start Server",
         "Stop Server",
-        "About DCC MCP",
+        "About DCC Buddy",
     ):
         if menu.findItem(name) is not None:
             existing.add(name)
@@ -264,5 +268,5 @@ def install_menu(nuke_module=None) -> None:
 
     menu.addSeparator()
 
-    if "About DCC MCP" not in existing:
-        menu.addCommand("About DCC MCP", _show_about)
+    if "About DCC Buddy" not in existing and menu.findItem("About DCC MCP") is None:
+        menu.addCommand("About DCC Buddy", _show_about)

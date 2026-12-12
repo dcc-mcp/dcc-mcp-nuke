@@ -1,0 +1,42 @@
+{
+  "product": "DCC Buddy",
+  "host": "nuke",
+  "source": "dcc-mcp/artwork",
+  "revision": "93d5f7b55ddb6877c1e3857d3e64252e6b17d667",
+  "version": "0.2.0-rc.1",
+  "manifest": "studio/adapters/manifest.json",
+  "manifestSha256": "29e3a18cd433cdf2c53e8a2fc39cbd134d61b2cbda1989c59490e35a804f4e74",
+  "assets": [
+    {
+      "path": "docs/assets/dcc-mcp-nuke.svg",
+      "source": "studio/adapters/nuke/lockup-light.svg",
+      "sha256": "d94314fef5c154ff2aea2920c6aee82a12b14dd05737faf82053460c11998c23"
+    },
+    {
+      "path": "docs/assets/dcc-buddy-nuke-dark.svg",
+      "source": "studio/adapters/nuke/lockup-dark.svg",
+      "sha256": "ac9f541a0dd5d0b405ec736598fb517d3f92a7797d27b612d5fd229450f2b661"
+    },
+    {
+      "path": "docs/assets/dcc-buddy-nuke-icon.svg",
+      "source": "studio/adapters/nuke/icon-light.svg",
+      "sha256": "cf0bb0e5840da8ba59e0b24de5bd2c93a344b5eb761455d460c75e57910b8aca"
+    },
+    {
+      "path": "docs/assets/dcc-buddy-nuke-icon-dark.svg",
+      "source": "studio/adapters/nuke/icon-dark.svg",
+      "sha256": "f6978f8c8a9cef08b7f1cd09d28da8e28e42b20f2cc518f62b7117efecbbc854"
+    },
+    {
+      "path": "src/dcc_mcp_nuke/dcc-buddy-nuke.png",
+      "source": "studio/adapters/nuke/icon-dark.svg",
+      "sourceSha256": "f6978f8c8a9cef08b7f1cd09d28da8e28e42b20f2cc518f62b7117efecbbc854",
+      "sha256": "0bcc8acc48f5df87c6e528876c0a5994c3c14e4b138267c188f15a0403253351",
+      "render": {
+        "engine": "@resvg/resvg-js 2.6.2",
+        "width": 24,
+        "height": 24
+      }
+    }
+  ]
+}

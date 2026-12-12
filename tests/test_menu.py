@@ -15,8 +15,9 @@ class Menu:
     def findItem(self, name):
         return self.items.get(name)
 
-    def addMenu(self, name):
+    def addMenu(self, name, icon=None):
         menu = Menu()
+        menu.icon = icon
         self.items[name] = menu
         return menu
 
@@ -45,7 +46,8 @@ def test_install_menu_is_idempotent():
     install_menu(nuke)
     install_menu(nuke)
 
-    menu = nuke.root.items["DCC-MCP"]
+    menu = nuke.root.items["DCC Buddy"]
+    assert Path(menu.icon).is_file()
     expected = {
         "OpenAPI Docs",
         "Admin Panel",
@@ -53,9 +55,19 @@ def test_install_menu_is_idempotent():
         "Server Info",
         "Start Server",
         "Stop Server",
-        "About DCC MCP",
+        "About DCC Buddy",
     }
     assert set(menu.items) == expected
+
+
+def test_reload_reuses_previous_menu_and_about_entry():
+    nuke = Nuke()
+    menu = nuke.root.addMenu("DCC-MCP")
+    menu.addCommand("About DCC MCP", lambda: None)
+    install_menu(nuke)
+    assert list(nuke.root.items) == ["DCC-MCP"]
+    assert "About DCC Buddy" not in menu.items
+    assert "Admin Panel" in menu.items
 
 
 def test_menu_entry_only_runs_in_gui_hosts(monkeypatch):
@@ -74,4 +86,4 @@ def test_menu_entry_does_not_block_startup_on_registration_failure(monkeypatch, 
 
     runpy.run_path(str(MENU_ENTRY))
 
-    assert "Failed to install DCC-MCP menu" in caplog.text
+    assert "Failed to install DCC Buddy menu" in caplog.text
