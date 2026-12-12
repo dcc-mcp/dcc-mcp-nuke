@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.22.0](https://github.com/dcc-mcp/dcc-mcp-nuke/compare/v0.21.1...v0.22.0) (2026-12-12)
+
+
+### Features
+
+* refresh DCC Buddy branding for Nuke ([8ef4fc7](https://github.com/dcc-mcp/dcc-mcp-nuke/commit/8ef4fc7aae1f32dc41a91c40ce0ed84850e3618c))
+* refresh DCC Buddy branding for Nuke ([af9dbe0](https://github.com/dcc-mcp/dcc-mcp-nuke/commit/af9dbe04658d48268dee1a3311ae1bc93ef08a80))
+
+
+### Documentation
+
+* refresh Nuke agent CLI guidance ([0e725fa](https://github.com/dcc-mcp/dcc-mcp-nuke/commit/0e725facbfb93de7d5d46cd660223d66cc30c8d6))
+* refresh Nuke agent CLI guidance ([df0d1be](https://github.com/dcc-mcp/dcc-mcp-nuke/commit/df0d1bec9d22797bc301eefad26f3be4324753d5))
+
 ## [0.21.1](https://github.com/dcc-mcp/dcc-mcp-nuke/compare/v0.21.0...v0.21.1) (2026-12-04)
 
 
