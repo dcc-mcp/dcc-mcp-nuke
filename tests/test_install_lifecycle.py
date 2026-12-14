@@ -31,6 +31,16 @@ def _installer():
     return _installer
 
 
+def _lexical_python_executable() -> Path:
+    """Return the interpreter path the way the installer normalizes it.
+
+    Fixtures that assert against the installer must use the same helper as
+    production: ``Path.resolve()`` follows a venv Python symlink to the base
+    interpreter, while the installer keeps the lexical path inside the venv.
+    """
+    return _installer()._venv_safe_python_path(sys.executable)
+
+
 def test_install_defaults_to_a_non_mutating_agent_plan(tmp_path: Path) -> None:
     host_dir = tmp_path / "Nuke16.0v9"
     host_dir.mkdir()
@@ -71,7 +81,7 @@ def test_install_defaults_to_a_non_mutating_agent_plan(tmp_path: Path) -> None:
     assert result["status"] == "planned"
     assert result["dcc_type"] == "nuke"
     assert result["plan"]["host_version"] == "16.0v9"
-    assert Path(result["plan"]["python"]["executable"]).resolve() == Path(sys.executable).resolve()
+    assert Path(result["plan"]["python"]["executable"]) == _lexical_python_executable()
     assert result["next_steps"] == [
         {
             "id": "execute",
@@ -84,7 +94,7 @@ def test_install_defaults_to_a_non_mutating_agent_plan(tmp_path: Path) -> None:
                 "--dcc-path",
                 str(host.resolve()),
                 "--python",
-                str(Path(sys.executable).resolve()),
+                str(_lexical_python_executable()),
             ],
             "why": "Planning does not modify Nuke or the install receipt.",
         }
