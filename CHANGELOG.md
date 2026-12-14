@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.22.1](https://github.com/dcc-mcp/dcc-mcp-nuke/compare/v0.22.0...v0.22.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **install:** preserve venv symlink path for --python interpreter ([662c81d](https://github.com/dcc-mcp/dcc-mcp-nuke/commit/662c81d9876c5dd76c908cd24a5cc046ec9986c0))
+
 ## [0.22.0](https://github.com/dcc-mcp/dcc-mcp-nuke/compare/v0.21.1...v0.22.0) (2026-12-12)
 
 
