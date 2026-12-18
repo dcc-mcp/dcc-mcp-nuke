@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.23.0](https://github.com/dcc-mcp/dcc-mcp-nuke/compare/v0.22.1...v0.23.0) (2026-12-18)
+
+
+### Features
+
+* add bounded Gaussian splat import and camera preview skill ([724deb7](https://github.com/dcc-mcp/dcc-mcp-nuke/commit/724deb7fccae50b5c377bcdd0d0758e23d89ffff))
+
 ## [0.22.1](https://github.com/dcc-mcp/dcc-mcp-nuke/compare/v0.22.0...v0.22.1) (2026-12-14)
 
 
