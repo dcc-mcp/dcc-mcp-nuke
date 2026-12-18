@@ -34,17 +34,32 @@ SPLAT_READER_CLASSES: tuple[str, ...] = (
     "GeoReference",
 )
 
-#: Lowest Nuke major/minor reported as having native splat support. A host that
-#: exposes the reader class but does not report a version is still allowed: the
-#: runtime class probe, not the version string, is authoritative. The floor is
-#: the earliest documented ``SplatReader`` release (15.0); the documented Nuke 17
-#: importers above exist only on newer hosts, so no pre-17 host can expose them.
+#: Generic importers that predate native splat support. They only read splats
+#: starting in Nuke 17, so discovering one of them is not itself a splat
+#: capability signal on older hosts.
+GEO_IMPORTER_CLASSES: frozenset[str] = frozenset({"GeoImport", "GeoReference"})
+
+#: Lowest Nuke major/minor with native splat support for the dedicated readers.
+#: A host that exposes a reader but does not report a version is still allowed:
+#: class presence is authoritative when no version string is available.
 MIN_SPLAT_VERSION: tuple[int, int] = (15, 0)
+#: The generic Geo importers gained splat support only in Nuke 17.
+MIN_GEO_SPLAT_VERSION: tuple[int, int] = (17, 0)
 
 #: Native renderer that rasterizes splat geometry into a 2D image for Write.
 SPLAT_RENDER_CLASS = "SplatRender"
 
+#: Write-node file knob (unrelated to the reader-specific knobs below).
 SPLAT_FILE_KNOB = "file"
+#: Documented path knob for each reader class; all others use ``file``.
+_READER_FILE_KNOBS: dict[str, str] = {"GeoReference": "file_path"}
+
+
+def _file_knob(reader_class: str) -> str:
+    """Resolve the file knob a reader class actually exposes."""
+    return _READER_FILE_KNOBS.get(reader_class, SPLAT_FILE_KNOB)
+
+
 _SPLAT_SETTINGS: dict[str, tuple[str, Any]] = {
     "point_size": ("pointSize", (float, int)),
     "max_points": ("maxPoints", (int,)),
@@ -103,10 +118,13 @@ def probe_splat_capability(nuke: Any) -> dict[str, Any]:
     version_text = _host_version(nuke)
     version = _version_tuple(version_text)
     reader = _reader_class(nuke)
+    # Generic Geo importers predate native splat support: discovering one on a
+    # pre-17 host is not evidence of splat capability, so they require 17.0+.
+    required = MIN_GEO_SPLAT_VERSION if reader in GEO_IMPORTER_CLASSES else MIN_SPLAT_VERSION
     reason = None
     if reader is None:
         reason = "splat_reader_class_unavailable"
-    elif version is not None and version < MIN_SPLAT_VERSION:
+    elif version is not None and version < required:
         reason = "host_version_below_minimum"
     return {
         "available": reason is None,
@@ -115,8 +133,9 @@ def probe_splat_capability(nuke: Any) -> dict[str, Any]:
         "host_version": version_text or "unknown",
         "host_flavor": detect_host_flavor(nuke).flavor,
         "minimum_version": list(MIN_SPLAT_VERSION),
+        "effective_minimum_version": list(required),
         "candidate_classes": list(SPLAT_READER_CLASSES),
-        "probe": "nuke.nodes class presence; no node created and no render started",
+        "probe": "nuke.nodes class presence + per-class version gate; no node created and no render started",
     }
 
 
@@ -131,6 +150,7 @@ def _require_capability(nuke: Any) -> dict[str, Any]:
             host_version=report["host_version"],
             host_flavor=report["host_flavor"],
             minimum_version=report["minimum_version"],
+            effective_minimum_version=report["effective_minimum_version"],
             candidate_classes=report["candidate_classes"],
         )
     return report
@@ -250,7 +270,8 @@ def import_splat_reader(
                         reader_class=capability["reader_class"],
                     ) from None
                 raise
-            applied: dict[str, Any] = {"file": _set_value(created, SPLAT_FILE_KNOB, path.as_posix())}
+            file_knob = _file_knob(capability["reader_class"])
+            applied: dict[str, Any] = {file_knob: _set_value(created, file_knob, path.as_posix())}
             ignored: list[str] = []
             for knob_name, value in values.items():
                 if knob_name in created.knobs():
@@ -296,7 +317,8 @@ def inspect_splat(nuke: Any, node_name: str) -> dict[str, Any]:
     capability = _require_capability(nuke)
     node = _require_reader_node(nuke, node_name)
     knobs = node.knobs()
-    file_value = _knob_value(knobs[SPLAT_FILE_KNOB]) if SPLAT_FILE_KNOB in knobs else None
+    file_knob = _file_knob(node.Class())
+    file_value = _knob_value(knobs[file_knob]) if file_knob in knobs else None
     point_count = _knob_value(knobs["pointCount"]) if "pointCount" in knobs else None
     transform_reader = getattr(node, "getTransform", None)
     transform = transform_reader() if callable(transform_reader) else None
@@ -320,7 +342,7 @@ def set_splat_file(nuke: Any, node_name: str, splat_path: str) -> dict[str, Any]
     _require_capability(nuke)
     node = _require_reader_node(nuke, node_name)
     path = _input_file(splat_path)
-    value = _set_value(node, SPLAT_FILE_KNOB, path.as_posix())
+    value = _set_value(node, _file_knob(node.Class()), path.as_posix())
     return {
         "node": node.fullName(),
         "node_class": node.Class(),

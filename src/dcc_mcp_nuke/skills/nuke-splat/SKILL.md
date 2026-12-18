@@ -26,10 +26,12 @@ metadata:
 Splat support is probed at call time by checking the native reader class on
 `nuke.nodes` and the reported host version. Call `probe_splat_capability` first
 for a read-only readiness report. Native class presence is authoritative; a
-host that exposes the reader is allowed even when it does not report a version,
-while a reported version below the native splat floor is rejected. Every
-operation returns `capability_unavailable` when support is missing and never
-creates a node or reports a false success.
+host that exposes the reader is allowed even when it does not report a version.
+The dedicated `SplatReader`/`GaussianSplatReader` readers need Nuke 15+, while
+the generic `GeoImport`/`GeoReference` importers only read splats on Nuke 17+,
+so discovering a generic importer on an older host is not treated as splat
+support. Every operation returns `capability_unavailable` when support is
+missing and never creates a node or reports a false success.
 
 `import_splat_reader` creates one configured reader node additively. It accepts
 only an absolute, local, non-symlink path to an existing nonempty `.ply`,
@@ -38,6 +40,8 @@ point-size/max-point knobs with readback, resolves name collisions, and restores
 selection and dirty state on failure. It does not clear or reorder the graph.
 The native reader may be `SplatReader`, `GaussianSplatReader`, or the documented
 Nuke 17 `GeoImport`/`GeoReference` importer, whichever the host exposes first.
+The file knob is resolved per reader class: `GeoReference` uses the documented
+`file_path` knob, all others use `file`.
 
 `inspect_splat` reads back the path plus point-count and transform metadata when
 the host exposes them; absent native metadata is reported as unavailable, not

@@ -313,6 +313,59 @@ def test_capability_unavailable_when_version_too_old(host, splat_file):
     assert error.value.context["reason"] == "host_version_below_minimum"
 
 
+def test_generic_geo_importer_requires_nuke17_but_splatreader_does_not(host, splat_file):
+    """Generic Geo importers predate splat support; dedicated readers keep the 15.0 floor."""
+    # Only a Geo importer is present on a 15.0 host -> must not report splat capability.
+    host.NUKE_VERSION_STRING = "15.0v1"
+    host.reader_class = "GeoImport"
+    del host.nodes.SplatReader
+    host.nodes.GeoImport = lambda **kwargs: Node(host, "GeoImport", host.context, **kwargs)
+    report = splat.probe_splat_capability(host)
+    assert report["reader_class"] == "GeoImport"
+    assert report["available"] is False and report["reason"] == "host_version_below_minimum"
+    assert report["effective_minimum_version"] == [17, 0]
+    with pytest.raises(splat.SplatError) as error:
+        splat.import_splat_reader(host, str(splat_file))
+    assert error.value.context["reason"] == "host_version_below_minimum"
+
+    # Same 15.0 host exposing the dedicated reader -> still valid at 15.0.
+    host.nodes.SplatReader = lambda **kwargs: Node(host, "SplatReader", host.context, **kwargs)
+    host.reader_class = "SplatReader"
+    assert splat.probe_splat_capability(host)["available"] is True
+
+
+def test_geo_reference_uses_documented_file_path_knob(host, tmp_path, splat_file, monkeypatch):
+    """GeoReference documents ``file_path``; import/inspect/repoint must use that knob."""
+    host.reader_class = "GeoReference"
+    del host.nodes.SplatReader
+    host.nodes.GeoReference = lambda **kwargs: None  # presence for the capability probe
+    assert splat._file_knob("GeoReference") == "file_path"
+    assert splat._file_knob("SplatReader") == "file"
+    assert splat._file_knob("GeoImport") == "file"
+
+    def create_geo(node_class, inpanel=False):
+        assert node_class == "GeoReference" and inpanel is False
+        host.root_node.dirty = True
+        for node in host.graph:
+            node.selected = False
+        # The documented importer exposes ``file_path`` and no ``file`` knob.
+        return Node(host, "GeoReference", parent=host.context, file_path="", pointCount=120000)
+
+    monkeypatch.setattr(host, "createNode", create_geo)
+
+    result = splat.import_splat_reader(host, str(splat_file), name="GeoRef")
+    assert set(result["applied_knobs"]) == {"file_path"}
+    assert result["applied_knobs"]["file_path"] == splat_file.resolve().as_posix()
+    node = host.toNode("GeoRef")
+    assert "file_path" in node.knobs() and "file" not in node.knobs()
+    assert splat.inspect_splat(host, "GeoRef")["splat_path"] == splat_file.resolve().as_posix()
+
+    other = tmp_path / "other.splat"
+    other.write_bytes(b"splat-data")
+    assert splat.set_splat_file(host, "GeoRef", str(other))["readback_verified"] is True
+    assert splat.inspect_splat(host, "GeoRef")["splat_path"] == other.resolve().as_posix()
+
+
 @pytest.mark.parametrize("bad_path", ["scan.ply", "/missing/scan.ply", "[frame]", "", "C:/bad.exe"])
 def test_input_path_validation_rejects_unsafe_paths(host, bad_path):
     with pytest.raises(splat.SplatError, match="splat_path"):

@@ -217,7 +217,9 @@ it. `import_splat_reader` creates one additive reader from a validated absolute
 `.ply`/`.splat`/`.ksplat` file with bounded knobs and readback; `inspect_splat`
 and `set_splat_file` read or repoint an existing reader. Reader discovery
 recognizes `SplatReader`, `GaussianSplatReader` and the documented Nuke 17
-`GeoImport`/`GeoReference` importers. `render_splat_preview` rasterizes one frame
+`GeoImport`/`GeoReference` importers; generic Geo importers only count as splat
+readers on Nuke 17+, and `GeoReference` uses its documented `file_path` knob.
+`render_splat_preview` rasterizes one frame
 or a short range (at most eight) through an explicit camera via the native
 `SplatRender` node, bounds the PNG with a `Reformat` before `Write`, restores
 frame/proxy/selection/dirty state and releases each with `cleanup_preview`. It
