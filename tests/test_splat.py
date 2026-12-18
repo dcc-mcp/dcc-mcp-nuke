@@ -144,9 +144,7 @@ def host(monkeypatch, splat_file):
     root.setModified = lambda value: setattr(root, "dirty", value)
     nuke.root = lambda: root
     nuke.allNodes = lambda recurseGroups=True: [node for node in nuke.graph if node is not root]
-    nuke.toNode = lambda name: next(
-        (node for node in nuke.graph if node is not root and node.fullName() == name), None
-    )
+    nuke.toNode = lambda name: next((node for node in nuke.graph if node is not root and node.fullName() == name), None)
     nuke.Undo = SimpleNamespace(disable=MagicMock(), enable=MagicMock())
 
     def frame(value=None):
@@ -319,6 +317,24 @@ def test_capability_unavailable_when_version_too_old(host, splat_file):
 def test_input_path_validation_rejects_unsafe_paths(host, bad_path):
     with pytest.raises(splat.SplatError, match="splat_path"):
         splat.import_splat_reader(host, bad_path)
+
+
+def test_non_directory_parent_returns_structured_error(monkeypatch, host, splat_file):
+    """A path like ``scan.ply/sub`` must yield invalid_request, never an escaped exception.
+
+    POSIX ``lstat`` raises NotADirectoryError for a non-directory parent while Windows
+    raises FileNotFoundError. Forcing the POSIX behavior keeps this regression test
+    deterministic on every platform.
+    """
+
+    def raise_not_a_directory(self):
+        raise NotADirectoryError(20, "Not a directory", str(self))
+
+    monkeypatch.setattr(Path, "lstat", raise_not_a_directory)
+    assert splat._is_link(splat_file / "sub") is False
+    with pytest.raises(splat.SplatError) as error:
+        splat.import_splat_reader(host, str(splat_file / "sub"))
+    assert error.value.code == "invalid_request"
 
 
 def test_rollback_restores_graph_selection_and_dirty_state_on_failure(host, splat_file, monkeypatch):

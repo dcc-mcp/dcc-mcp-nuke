@@ -54,7 +54,10 @@ class SplatError(ValueError):
 def _is_link(path: Path) -> bool:
     try:
         return path.is_symlink() or bool(getattr(path.lstat(), "st_file_attributes", 0) & 0x400)
-    except FileNotFoundError:
+    except OSError:
+        # A missing component raises FileNotFoundError, but a non-directory parent
+        # (e.g. "scan.ply/sub") raises NotADirectoryError on POSIX. Neither can be a
+        # symlink; downstream file validation rejects the path as an invalid request.
         return False
 
 
@@ -223,7 +226,9 @@ def import_splat_reader(
             for node, _selected in previous:
                 node.setSelected(False)
             try:
-                created = create_node_handle(nuke, capability["reader_class"], name=_unique_name(nuke, name or "SplatReader"))
+                created = create_node_handle(
+                    nuke, capability["reader_class"], name=_unique_name(nuke, name or "SplatReader")
+                )
             except ValueError as exc:
                 if "not available" in str(exc):
                     raise SplatError(
