@@ -1,0 +1,87 @@
+tools:
+  - name: probe_splat_capability
+    description: Report whether this Nuke host exposes native Gaussian splat support by probing the reader class and host version; read-only, creates no node and starts no render.
+    input_schema:
+      type: object
+      additionalProperties: false
+      properties: {}
+    read_only: true
+    destructive: false
+    idempotent: true
+    execution: sync
+    affinity: main
+    source_file: scripts/probe_splat.py
+  - name: import_splat_reader
+    description: Add one configured Gaussian splat reader node with a validated absolute .ply/.splat/.ksplat path and bounded knobs, preserving the outside graph and selection. Returns capability_unavailable when native support is missing.
+    input_schema:
+      type: object
+      additionalProperties: false
+      required: [splat_path]
+      properties:
+        splat_path: {type: string, minLength: 1, maxLength: 8192, description: Absolute local path to an existing nonempty splat file.}
+        name: {type: string, pattern: '^[A-Za-z_][A-Za-z0-9_]{0,63}$'}
+        settings:
+          type: object
+          additionalProperties: false
+          properties:
+            point_size: {type: number, exclusiveMinimum: 0}
+            max_points: {type: integer, minimum: 1, maximum: 100000000}
+    read_only: false
+    destructive: false
+    idempotent: false
+    execution: sync
+    affinity: main
+    source_file: scripts/import_splat.py
+  - name: inspect_splat
+    description: Read back one splat reader file path and available point-count/transform metadata without editing the graph; missing native metadata is reported as unavailable.
+    input_schema:
+      type: object
+      additionalProperties: false
+      required: [node_name]
+      properties:
+        node_name: {type: string, minLength: 1, maxLength: 512}
+    read_only: true
+    destructive: false
+    idempotent: true
+    execution: sync
+    affinity: main
+    source_file: scripts/inspect_splat.py
+  - name: set_splat_file
+    description: Repoint one existing splat reader at a validated absolute splat file path with a matching readback; no other node or knob is changed.
+    input_schema:
+      type: object
+      additionalProperties: false
+      required: [node_name, splat_path]
+      properties:
+        node_name: {type: string, minLength: 1, maxLength: 512}
+        splat_path: {type: string, minLength: 1, maxLength: 8192}
+    read_only: false
+    destructive: false
+    idempotent: true
+    execution: sync
+    affinity: main
+    source_file: scripts/set_splat.py
+  - name: render_splat_preview
+    description: Render one frame or a short range of at most eight frames through an explicitly named camera into bounded temporary PNG file references; restore frame/proxy/selection/dirty state and release each with cleanup_preview. Returns capability_unavailable when native support is missing.
+    input_schema:
+      type: object
+      additionalProperties: false
+      required: [node_name, camera_name]
+      properties:
+        node_name: {type: string, minLength: 1, maxLength: 512}
+        camera_name: {type: string, minLength: 1, maxLength: 512}
+        frame: {type: integer}
+        frame_range:
+          type: array
+          minItems: 2
+          maxItems: 2
+          uniqueItems: false
+          items: {type: integer}
+        max_size: {type: integer, minimum: 16, maximum: 1024, default: 512}
+    read_only: true
+    destructive: false
+    idempotent: false
+    execution: sync
+    affinity: main
+    timeout_hint_secs: 120
+    source_file: scripts/render_splat_preview.py

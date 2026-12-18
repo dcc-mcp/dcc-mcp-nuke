@@ -210,6 +210,21 @@ and undo recording, and removes its temporary graph. Release each returned
 previews (8 MiB each) live until cleanup or normal host exit; raw output clips
 to [0, 1] and does not claim parity with a custom Viewer process.
 
+The `nuke-splat` skill imports and inspects Gaussian splat reader nodes and
+renders a bounded camera preview. It probes native splat support at call time
+and returns `capability_unavailable` without creating nodes when the host lacks
+it. `import_splat_reader` creates one additive reader from a validated absolute
+`.ply`/`.splat`/`.ksplat` file with bounded knobs and readback; `inspect_splat`
+and `set_splat_file` read or repoint an existing reader. Reader discovery
+recognizes `SplatReader`, `GaussianSplatReader` and the documented Nuke 17
+`GeoImport`/`GeoReference` importers; generic Geo importers only count as splat
+readers on Nuke 17+, and `GeoReference` uses its documented `file_path` knob.
+`render_splat_preview` rasterizes one frame
+or a short range (at most eight) through an explicit camera via the native
+`SplatRender` node, bounds the PNG with a `Reformat` before `Write`, restores
+frame/proxy/selection/dirty state and releases each with `cleanup_preview`. It
+is an inspection preview, not a final GPU render.
+
 The `nuke-input-health` skill checks input files, bounded sequence gaps and
 frame sizes, Root/Read/optional Write range coverage, and required plug-in
 classes without editing the graph. Issues are grouped by severity with

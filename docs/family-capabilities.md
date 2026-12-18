@@ -18,7 +18,7 @@ license. Arbitrary Python access is not equivalent to typed coverage of all APIs
 |---|---|---|
 | Nuke graph | Create/delete nodes, exact input connections, static knob read/write, layout, groups/Gizmos | Inventory animation/expressions, channels/views, specialized node families separately; do not imply all knobs are writable |
 | Script lifecycle | New/open/save/paste, Root settings, bounded inspection | Save-close-reopen fixture and state comparison across supported versions |
-| Compositing | Layered AOV creation, color, image statistics, previews, input health | Dedicated typed tracking/roto/paint, 3D/deep, keying, animation and ML workflows only after API and license qualification |
+| Compositing | Layered AOV creation, color, image statistics, previews, input health, bounded Gaussian splat reader import/inspect/camera preview | Dedicated typed tracking/roto/paint, 3D/deep, keying, animation and ML workflows only after API and license qualification |
 | Render | Write-node execution and bounded preview | Job identity/status/progress/cancel/failure/output validation; existing `render_write_node` calls `nuke.execute` synchronously |
 | Dependencies | File paths/remap/relink, package/collect, plug-in/Gizmo inspection | Reopen packaged artifacts and compare dependencies/output; do not reopen already delivered feature issues |
 | Hiero inspection | Studio-only project/sequence summaries and track counts | Stable object identities, clips/media/bin trees, tracks/items, timecode/rates, selection and active context |
