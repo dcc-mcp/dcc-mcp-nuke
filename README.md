@@ -215,11 +215,13 @@ renders a bounded camera preview. It probes native splat support at call time
 and returns `capability_unavailable` without creating nodes when the host lacks
 it. `import_splat_reader` creates one additive reader from a validated absolute
 `.ply`/`.splat`/`.ksplat` file with bounded knobs and readback; `inspect_splat`
-and `set_splat_file` read or repoint an existing reader. `render_splat_preview`
-renders one frame or a short range (at most eight) through an explicit camera
-into temporary PNG file references, restores frame/proxy/selection/dirty state
-and releases each with `cleanup_preview`. It is an inspection preview, not a
-final GPU render.
+and `set_splat_file` read or repoint an existing reader. Reader discovery
+recognizes `SplatReader`, `GaussianSplatReader` and the documented Nuke 17
+`GeoImport`/`GeoReference` importers. `render_splat_preview` rasterizes one frame
+or a short range (at most eight) through an explicit camera via the native
+`SplatRender` node, bounds the PNG with a `Reformat` before `Write`, restores
+frame/proxy/selection/dirty state and releases each with `cleanup_preview`. It
+is an inspection preview, not a final GPU render.
 
 The `nuke-input-health` skill checks input files, bounded sequence gaps and
 frame sizes, Root/Read/optional Write range coverage, and required plug-in

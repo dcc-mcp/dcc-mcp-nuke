@@ -24,12 +24,25 @@ from dcc_mcp_nuke.host_flavor import detect_host_flavor
 from dcc_mcp_nuke.node_graph import _graph_snapshot, create_node_handle, delete_node_handle
 
 #: Candidate native reader classes. The first one present on ``nuke.nodes`` wins.
-SPLAT_READER_CLASSES: tuple[str, ...] = ("SplatReader", "GaussianSplatReader")
+#: ``SplatReader``/``GaussianSplatReader`` are kept first for existing hosts;
+#: ``GeoImport``/``GeoReference`` are the documented Nuke 17 importers and are
+#: appended so a host exposing only those is still discovered and accepted.
+SPLAT_READER_CLASSES: tuple[str, ...] = (
+    "SplatReader",
+    "GaussianSplatReader",
+    "GeoImport",
+    "GeoReference",
+)
 
 #: Lowest Nuke major/minor reported as having native splat support. A host that
 #: exposes the reader class but does not report a version is still allowed: the
-#: runtime class probe, not the version string, is authoritative.
+#: runtime class probe, not the version string, is authoritative. The floor is
+#: the earliest documented ``SplatReader`` release (15.0); the documented Nuke 17
+#: importers above exist only on newer hosts, so no pre-17 host can expose them.
 MIN_SPLAT_VERSION: tuple[int, int] = (15, 0)
+
+#: Native renderer that rasterizes splat geometry into a 2D image for Write.
+SPLAT_RENDER_CLASS = "SplatRender"
 
 SPLAT_FILE_KNOB = "file"
 _SPLAT_SETTINGS: dict[str, tuple[str, Any]] = {
@@ -325,6 +338,18 @@ def _require_camera(nuke: Any, camera_name: Any) -> Any:
     return node
 
 
+def _require_splat_render(nuke: Any) -> None:
+    """Preview needs a native rasterizer; do not report success with a Scene->Write graph."""
+    renderer = getattr(getattr(nuke, "nodes", None), SPLAT_RENDER_CLASS, None)
+    if not callable(renderer):
+        raise SplatError(
+            "native splat renderer is unavailable for camera preview",
+            "capability_unavailable",
+            reason="splat_render_class_unavailable",
+            renderer_class=SPLAT_RENDER_CLASS,
+        )
+
+
 def _frames(nuke: Any, frame: Any, frame_range: Any) -> list[int]:
     if frame_range is not None:
         if (
@@ -355,6 +380,7 @@ def render_splat_preview(
 ) -> dict[str, Any]:
     """Render a bounded splat preview through an explicit camera into owned PNGs."""
     capability = _require_capability(nuke)
+    _require_splat_render(nuke)
     source = _require_reader_node(nuke, node_name)
     camera = _require_camera(nuke, camera_name)
     frames = _frames(nuke, frame, frame_range)
@@ -372,11 +398,25 @@ def render_splat_preview(
             with group:
                 splat_input = nuke.nodes.Input()
                 camera_input = nuke.nodes.Input()
-                scene = nuke.nodes.Scene()
-                scene.setInput(0, camera_input)
-                scene.setInput(1, splat_input)
+                # SplatRender performs the camera-to-pixel rasterization; a bare
+                # Scene->Write graph cannot produce a splat preview image.
+                render = nuke.nodes.SplatRender()
+                render.setInput(0, splat_input)
+                render.setInput(1, camera_input)
+                # Bound the output before Write (the project format may be HD) so
+                # max_size constrains dimensions, not merely post-render validation.
+                resized = nuke.nodes.Reformat(
+                    type="to box",
+                    box_width=max_size,
+                    box_height=max_size,
+                    box_fixed=True,
+                    box_pixel_aspect=1.0,
+                    resize="distort",
+                    pbb=False,
+                )
+                resized.setInput(0, render)
                 write = nuke.nodes.Write(file="", file_type="png", channels="rgb", raw=True)
-                write.setInput(0, scene)
+                write.setInput(0, resized)
             if not group.setInput(0, source) or group.input(0) != source:
                 raise SplatError("splat preview input could not be connected", "host_error")
             if not group.setInput(1, camera) or group.input(1) != camera:

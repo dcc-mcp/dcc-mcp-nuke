@@ -174,7 +174,7 @@ def host(monkeypatch, splat_file):
     nuke.nodes = SimpleNamespace(
         **{
             kind: (lambda kind=kind, **kwargs: create_stub(kind, **kwargs))
-            for kind in ("SplatReader", "Input", "Scene", "Write", "Group")
+            for kind in ("SplatReader", "Input", "SplatRender", "Reformat", "Write", "Group")
         }
     )
 
@@ -376,6 +376,56 @@ def test_render_single_frame_through_camera_and_restore_state(host, splat_file):
     host.Undo.disable.assert_called_once()
     host.Undo.enable.assert_called_once()
     assert preview_module.cleanup_preview(result["preview_id"])["removed"] is True
+
+
+def test_render_graph_rasterizes_via_splat_render_and_bounds_size(host, splat_file, monkeypatch):
+    """The preview must go through SplatRender and a bounded Reformat, not Scene->Write."""
+    splat.import_splat_reader(host, str(splat_file), name="Splat")
+    Node(host, "PerspectiveCamera", host.root_node, name="Cam")
+    captured = {}
+
+    def capture(write, first, last, increment):
+        resized = write.input_nodes[0]
+        rendered = resized.input_nodes[0]
+        captured["write_class"] = write.Class()
+        captured["resized_class"] = resized.Class()
+        captured["resized_values"] = dict(resized.values)
+        captured["render_class"] = rendered.Class()
+        captured["render_inputs"] = [node.Class() for node in rendered.input_nodes]
+        # Emit a PNG bounded by the Reformat box so final validation reflects the
+        # resize that a real SplatRender->Reformat->Write graph would produce.
+        size = resized.values["box_width"]
+        Path(write.values["file"]).write_bytes(_png(size, size))
+
+    monkeypatch.setattr(host, "execute", capture)
+    result = splat.render_splat_preview(host, "Splat", "Cam", frame=34, max_size=128)
+
+    assert captured["write_class"] == "Write"
+    assert captured["resized_class"] == "Reformat"
+    assert captured["render_class"] == "SplatRender"
+    assert captured["render_inputs"] == ["Input", "Input"]
+    assert captured["resized_values"]["box_width"] == 128
+    assert captured["resized_values"]["box_height"] == 128
+    preview_module.cleanup_preview(result["preview_id"])
+
+
+def test_render_requires_native_splat_renderer(host, splat_file):
+    splat.import_splat_reader(host, str(splat_file), name="Splat")
+    Node(host, "PerspectiveCamera", host.root_node, name="Cam")
+    del host.nodes.SplatRender
+    with pytest.raises(splat.SplatError) as error:
+        splat.render_splat_preview(host, "Splat", "Cam")
+    assert error.value.code == "capability_unavailable"
+    assert error.value.context["reason"] == "splat_render_class_unavailable"
+
+
+def test_reader_classes_include_documented_nuke17_importers(host, splat_file):
+    assert {"GeoImport", "GeoReference"} <= set(splat.SPLAT_READER_CLASSES)
+    assert splat.SPLAT_READER_CLASSES[0] == "SplatReader"
+    # _require_reader_node accepts any documented importer class.
+    for node_class in ("GeoImport", "GeoReference"):
+        node = Node(host, node_class, host.root_node, name=node_class, file="x")
+        assert splat._require_reader_node(host, node_class) is node
 
 
 def test_render_short_range_and_owned_files(host, splat_file):

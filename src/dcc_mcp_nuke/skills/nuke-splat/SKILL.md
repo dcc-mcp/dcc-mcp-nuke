@@ -36,6 +36,8 @@ only an absolute, local, non-symlink path to an existing nonempty `.ply`,
 `.splat` or `.ksplat` file, writes the native file knob and optional bounded
 point-size/max-point knobs with readback, resolves name collisions, and restores
 selection and dirty state on failure. It does not clear or reorder the graph.
+The native reader may be `SplatReader`, `GaussianSplatReader`, or the documented
+Nuke 17 `GeoImport`/`GeoReference` importer, whichever the host exposes first.
 
 `inspect_splat` reads back the path plus point-count and transform metadata when
 the host exposes them; absent native metadata is reported as unavailable, not
@@ -43,9 +45,13 @@ invented. `set_splat_file` repoints one existing reader through the same path
 validation and requires a matching readback.
 
 `render_splat_preview` renders one frame or a short range (at most eight frames)
-through an explicitly named camera into temporary RGB PNG file references. It
-reuses the `nuke-preview` temporary graph and state-restoration convention:
-frame, proxy mode, selection, dirty state, group context and undo recording are
-restored, and the temporary graph is removed on success or failure. The output
-is a bounded inspection preview, not a final GPU-quality render. Release every
-returned `preview_id` with `cleanup_preview`.
+through an explicitly named camera into temporary RGB PNG file references. The
+camera-to-pixel conversion uses the native `SplatRender` node (the splat feeds
+its scene input, the camera its cam input), followed by a bounded `Reformat` so
+`max_size` constrains the PNG dimensions before `Write`; hosts without a native
+splat renderer return `capability_unavailable`. It reuses the `nuke-preview`
+temporary graph and state-restoration convention: frame, proxy mode, selection,
+dirty state, group context and undo recording are restored, and the temporary
+graph is removed on success or failure. The output is a bounded inspection
+preview, not a final GPU-quality render. Release every returned `preview_id`
+with `cleanup_preview`.
