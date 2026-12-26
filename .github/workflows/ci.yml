@@ -1,17 +1,24 @@
 name: CI
 on:
-  push: {branches: [main, "release-please--branches--**"]}
-  pull_request: {branches: [main]}
-concurrency: {group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-progress: true}
+  workflow_dispatch:
+  push: {branches: [main]}
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled]
+  schedule:
+    - cron: "17 3 * * 1"
+concurrency: {group: "${{ github.workflow }}-${{ github.ref }}-${{ github.event.action == 'labeled' && github.event.label.name != 'ci:macos' && github.run_id || 'active' }}", cancel-in-progress: true}
 permissions: {contents: read}
 jobs:
   test:
+    if: github.event.action != 'labeled' || github.event.label.name == 'ci:macos'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # Run macos-26 only on schedule, manual dispatch, or PRs labeled ci:macos.
+        os: ${{ fromJSON((github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ci:macos'))) && '["ubuntu-latest","windows-latest","macos-26"]' || '["ubuntu-latest","windows-latest"]') }}
         python: ["3.9", "3.10", "3.11", "3.12", "3.13"]
         # ubuntu-latest now resolves to Ubuntu 24.04/26.04, whose setup-python
         # toolcache no longer ships CPython 3.9. Keep 3.9 in the matrix to honor
@@ -20,7 +27,7 @@ jobs:
         exclude:
           - {os: ubuntu-latest, python: "3.9"}
           - {os: windows-latest, python: "3.9"}
-          - {os: macos-latest, python: "3.9"}
+          - {os: macos-26, python: "3.9"}
         include:
           - {os: ubuntu-22.04, python: "3.9"}
     steps:
@@ -37,6 +44,7 @@ jobs:
   # Install SOP contract shows up here instead of silently landing in the main matrix.
   core-latest:
     name: core-latest compatibility
+    if: github.event.action != 'labeled' || github.event.label.name == 'ci:macos'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     continue-on-error: true
@@ -67,6 +75,7 @@ jobs:
       - name: Install SOP contract against newest Core
         run: python -m pytest tests/test_install_lifecycle.py -v --tb=short
   lint-build:
+    if: github.event.action != 'labeled' || github.event.label.name == 'ci:macos'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
