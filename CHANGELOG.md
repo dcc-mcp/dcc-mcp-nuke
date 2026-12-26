@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.23.1](https://github.com/dcc-mcp/dcc-mcp-nuke/compare/v0.23.0...v0.23.1) (2026-12-26)
+
+
+### Documentation
+
+* refresh the generated DCC Buddy host matrix pointer ([#141](https://github.com/dcc-mcp/dcc-mcp-nuke/issues/141)) ([7dcccfd](https://github.com/dcc-mcp/dcc-mcp-nuke/commit/7dcccfdd558be19bbca24aa2ec8f056c6543c029))
+
 ## [0.23.0](https://github.com/dcc-mcp/dcc-mcp-nuke/compare/v0.22.1...v0.23.0) (2026-12-18)
 
 
